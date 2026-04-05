@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>Flying Saucer Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- Score -->
+        <div id="score">0</div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="overlay">
+            <h1>Flying Saucer</h1>
+            <button id="start-btn">START GAME</button>
+            <p>Press Space or Tap to Fly</p>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over" class="overlay" style="display: none;">
+            <h1>GAME OVER</h1>
+            <p>Score: <span id="final-score">0</span></p>
+            <button id="restart-btn">TRY AGAIN</button>
+        </div>
+
+        <!-- The Player (Saucer) -->
+        <div id="player"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
