@@ -9,9 +9,10 @@ const restartBtn = document.getElementById('restart-btn');
 
 let playerY, velocity, score, isGameRunning, pipes, animationId, pipeTimer;
 
+// Game physics
 const gravity = 0.35;
 const jump = -7;
-const pipeSpeed = 0.6;
+const pipeSpeed = 5; // Updated to pixels so speed is identical on phone and laptop
 const spawnRate = 1500;
 
 function startGame() {
@@ -41,9 +42,22 @@ function flap() {
     if (isGameRunning) velocity = jump;
 }
 
-window.addEventListener('keydown', (e) => { if (e.code === 'Space') flap(); });
-gameContainer.addEventListener('mousedown', (e) => { e.preventDefault(); flap(); });
-gameContainer.addEventListener('touchstart', (e) => { e.preventDefault(); flap(); }, {passive: false});
+// Controls
+window.addEventListener('keydown', (e) => { 
+    if (e.code === 'Space') flap(); 
+});
+
+gameContainer.addEventListener('mousedown', (e) => { 
+    if (e.target.tagName === 'BUTTON') return; // Ignore if clicking the start/restart buttons
+    e.preventDefault(); 
+    flap(); 
+});
+
+gameContainer.addEventListener('touchstart', (e) => { 
+    if (e.target.tagName === 'BUTTON') return; // Ignore if tapping the start/restart buttons
+    e.preventDefault(); 
+    flap(); 
+}, {passive: false});
 
 function gameLoop() {
     if (!isGameRunning) return;
@@ -60,14 +74,17 @@ function gameLoop() {
     for (let i = pipes.length - 1; i >= 0; i--) {
         let p = pipes[i];
         let currentLeft = parseFloat(p.el.style.left);
+        
+        // Move pipes based on pixels instead of vw
         currentLeft -= pipeSpeed;
-        p.el.style.left = currentLeft + 'vw';
+        p.el.style.left = currentLeft + 'px';
 
         if (checkCollision(player, p.el)) {
             endGame();
         }
 
-        if (!p.passed && (currentLeft * (window.innerWidth/100)) < 50) {
+        // Passed pipe check (using pixels)
+        if (!p.passed && currentLeft < 50) {
             p.passed = true;
             if (p.type === 'top') { 
                 score++;
@@ -75,7 +92,8 @@ function gameLoop() {
             }
         }
 
-        if (currentLeft < -20) {
+        // Remove pipe when it goes off screen
+        if (currentLeft < -100) {
             p.el.remove();
             pipes.splice(i, 1);
         }
@@ -92,18 +110,21 @@ function spawnPipe() {
     const maxHeight = gameContainer.offsetHeight - gap - minHeight;
     const topHeight = Math.floor(Math.random() * (maxHeight - minHeight)) + minHeight;
 
+    // Set spawn position outside the right edge of the screen using pixels
+    const spawnPosition = window.innerWidth + 50 + 'px';
+
     const topPipe = document.createElement('div');
     topPipe.className = 'pipe';
     topPipe.style.height = topHeight + 'px';
     topPipe.style.top = '0';
-    topPipe.style.left = '105vw';
+    topPipe.style.left = spawnPosition;
     gameContainer.appendChild(topPipe);
 
     const bottomPipe = document.createElement('div');
     bottomPipe.className = 'pipe';
     bottomPipe.style.height = (gameContainer.offsetHeight - topHeight - gap) + 'px';
     bottomPipe.style.bottom = '0';
-    bottomPipe.style.left = '105vw';
+    bottomPipe.style.left = spawnPosition;
     gameContainer.appendChild(bottomPipe);
 
     pipes.push(
